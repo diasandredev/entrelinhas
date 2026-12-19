@@ -1,6 +1,6 @@
 # Entrelinhas
 
-Context-aware literary EPUB translation, running locally with Ollama.
+Read between the lines. Context-aware literary EPUB translation that runs locally with Ollama.
 
 Entrelinhas is a command-line tool for translating EPUB books while preserving narrative context, literary quality, and the original typography of the edition. It runs entirely on your machine with [Ollama](https://ollama.com) and the `translategemma:latest` model.
 
