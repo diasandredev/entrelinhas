@@ -12,7 +12,7 @@ from .ollama_client import OllamaClient
 logger = logging.getLogger(__name__)
 
 
-class BookTranslator:
+class Entrelinhas:
     """Concurrent orchestrator for the chapter-based EPUB book translation process."""
 
     def __init__(

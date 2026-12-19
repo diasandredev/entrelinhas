@@ -9,7 +9,7 @@ from rich.panel import Panel
 from rich.progress import BarColumn, MofNCompleteColumn, Progress, SpinnerColumn, TextColumn, TimeElapsedColumn, TimeRemainingColumn
 from rich.table import Table
 
-from .core import BookTranslator
+from .core import Entrelinhas
 from .ollama_client import OllamaClient
 
 console = Console()
@@ -29,7 +29,7 @@ def setup_logging(verbose: bool = False):
 def create_parser() -> argparse.ArgumentParser:
     """Creates the command line argument parser."""
     parser = argparse.ArgumentParser(
-        prog="book-translator",
+        prog="entrelinhas",
         description="📚 Context-aware EPUB book translator powered by Ollama and translategemma",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
@@ -185,7 +185,7 @@ def main():
 
     console.print(
         Panel.fit(
-            f"[bold cyan]📚 Book Translator[/bold cyan] [dim](v0.1.0)[/dim]\n"
+            f"[bold cyan]📚 Entrelinhas[/bold cyan] [dim](v0.1.0)[/dim]\n"
             f"[dim]Context-aware EPUB translator powered by Ollama & translategemma[/dim]",
             border_style="cyan",
         )
@@ -213,7 +213,7 @@ def main():
             )
 
     # 2. Initialize Concurrent Translator
-    translator = BookTranslator(
+    translator = Entrelinhas(
         epub_path=str(epub_file),
         target_lang=args.target_lang,
         source_lang=args.source_lang,

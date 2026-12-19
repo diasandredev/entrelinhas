@@ -7,8 +7,8 @@ from pathlib import Path
 # Auto-reexecutes using the virtual environment (.venv) if available
 CURRENT_DIR = Path(__file__).resolve().parent.parent
 VENV_PYTHON = CURRENT_DIR / ".venv" / "bin" / "python"
-if VENV_PYTHON.is_file() and sys.executable != str(VENV_PYTHON) and not os.environ.get("_TEST_TRANSLATOR_VENV"):
-    os.environ["_TEST_TRANSLATOR_VENV"] = "1"
+if VENV_PYTHON.is_file() and sys.executable != str(VENV_PYTHON) and not os.environ.get("_TEST_ENTRELINHAS_VENV"):
+    os.environ["_TEST_ENTRELINHAS_VENV"] = "1"
     os.execv(str(VENV_PYTHON), [str(VENV_PYTHON)] + sys.argv)
 
 # Add root directory to sys.path
@@ -18,11 +18,11 @@ import ebooklib
 from ebooklib import epub
 from bs4 import BeautifulSoup
 
-from book_translator.cache import TranslationCache
-from book_translator.context import ContextManager
-from book_translator.core import BookTranslator
-from book_translator.epub_parser import EPUBProcessor
-from book_translator.ollama_client import OllamaClient
+from entrelinhas.cache import TranslationCache
+from entrelinhas.context import ContextManager
+from entrelinhas.core import Entrelinhas
+from entrelinhas.epub_parser import EPUBProcessor
+from entrelinhas.ollama_client import OllamaClient
 
 
 def create_sample_epub(output_path: str):
@@ -93,7 +93,7 @@ def run_integration_tests():
 
         # 2. Test Bilingual Translation
         print("\n--- Testing Bilingual translation with Ollama translategemma:latest ---")
-        translator = BookTranslator(
+        translator = Entrelinhas(
             epub_path=sample_epub,
             target_lang="Portuguese (Brazil)",
             source_lang="English",
@@ -124,7 +124,7 @@ def run_integration_tests():
 
         # 3. Test Cache Hit on Second Run
         print("\n--- Testing cache retrieval ---")
-        translator_cached = BookTranslator(
+        translator_cached = Entrelinhas(
             epub_path=sample_epub,
             target_lang="Portuguese (Brazil)",
             source_lang="English",
@@ -145,7 +145,7 @@ def run_integration_tests():
         # 4. Test Target-Only Mode
         print("\n--- Testing target-only mode ---")
         target_only_output = os.path.join(temp_dir, "sample_target_only.epub")
-        translator_target = BookTranslator(
+        translator_target = Entrelinhas(
             epub_path=sample_epub,
             target_lang="Portuguese (Brazil)",
             source_lang="English",

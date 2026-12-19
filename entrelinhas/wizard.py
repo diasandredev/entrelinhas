@@ -243,7 +243,7 @@ def run_wizard() -> Tuple[Path, str, str, str, Optional[int], Optional[int], boo
     """
     console.print(
         Panel.fit(
-            "[bold cyan]📚 Book Translator - Interactive Setup[/bold cyan]\n"
+            "[bold cyan]📚 Entrelinhas - Interactive Setup[/bold cyan]\n"
             "[dim]Automated EPUB translation with local Ollama (translategemma:latest)[/dim]",
             border_style="cyan",
         )

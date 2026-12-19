@@ -15,7 +15,7 @@ TRANSLATABLE_TAGS = {"p", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "li"
 
 # Elegant CSS injected in bilingual mode
 BILINGUAL_CSS = """
-/* Book Translator - Bilingual Style */
+/* Entrelinhas - Bilingual Style */
 .translated-text {
     font-style: italic;
     opacity: 0.92;

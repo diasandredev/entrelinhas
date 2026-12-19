@@ -1,32 +1,52 @@
-# 📚 Book Translator
+# Entrelinhas
 
-A context-aware EPUB book translator designed for simplicity, consistency, and literary quality, powered by local **Ollama** and the **`translategemma:latest`** model.
+Context-aware literary EPUB translation, running locally with Ollama.
 
----
+Entrelinhas is a command-line tool for translating EPUB books while preserving narrative context, literary quality, and the original typography of the edition. It runs entirely on your machine with [Ollama](https://ollama.com) and the `translategemma:latest` model.
 
-## ⚡ Key Features
+## Features
 
-- **Smart Chapter Parallelization**: Translates multiple chapters concurrently (`--workers 2` to `4`), drastically reducing translation time.
-- **Real-Time Speed Benchmark**: Automatically calibrates and displays generation speed in tokens per second (e.g. `⚡ 52.9 tok/s`).
-- **Chapter-Isolated Sliding Context**: Each chapter maintains its own narrative context window, preserving character pronouns, tone, and terminology without cross-chapter contamination.
-- **Interactive Wizard**: Simply run `python translate.py` to interactively select your book, languages, translation mode, extent, concurrency level, and cache preferences.
-- **Flexible Extent Controls**:
-  - 📖 **Full Book**
-  - 📑 **By Number of Chapters** (e.g., first 2 or 5 chapters)
-  - 📄 **By Estimated Pages** (e.g., first 5 or 10 pages for a quick preview, ~250 words/page)
-- **Automatic Virtual Environment Detection**: No need to run `source .venv/bin/activate` every time; `translate.py` seamlessly detects and executes within the virtual environment.
-- **Structured Project Layout**:
-  - `books/raw/{{slug}}/*.epub` → Original raw EPUB files.
-  - `books/results/{{slug}}/*_translated.epub` → Resulting translated EPUB files.
-- **Thread-Safe SQLite Cache (WAL Mode)**: Safe concurrent reads and writes, allowing you to pause (`Ctrl+C`) and resume anytime without redundant API calls.
-- **Media & Typography Preservation**: Retains all original cover art, illustrations, maps, drop caps, small caps, CSS hierarchy, and navigation table of contents links.
+- **Parallel chapter translation**: translate multiple chapters concurrently with `--workers 2` to `4`.
+- **Speed calibration**: automatically measures local generation speed in tokens per second.
+- **Chapter-isolated sliding context**: each chapter keeps its own narrative context window, preserving character pronouns, tone, and terminology without cross-chapter contamination.
+- **Interactive wizard**: run `python entrelinhas.py` to choose the book, languages, translation mode, extent, concurrency, and cache behavior.
+- **Flexible extent controls**: translate the full book, the first N chapters, or an estimated number of pages (~250 words per page) for quick previews.
+- **Bilingual or target-only output**: keep the original text alongside each translation, or produce a translated-only edition.
+- **Resumable, thread-safe cache**: a SQLite cache in WAL mode lets you interrupt with `Ctrl+C` and resume later without repeating requests.
+- **Typography and media preservation**: keeps cover art, illustrations, maps, drop caps, small caps, CSS hierarchy, and navigation/TOC links.
+- **Automatic virtual environment detection**: `entrelinhas.py` re-executes itself inside `.venv` when present, so there is no need to activate it manually.
 
----
+## Requirements
 
-## 🚀 Getting Started
+- Python 3.9+
+- Ollama running locally (`ollama serve`)
+- The `translategemma` model:
 
-### 1. Place your EPUB in the input folder
-Create a subfolder matching your book's slug inside `books/raw/` and place your `.epub` file there:
+```bash
+ollama pull translategemma:latest
+```
+
+## Installation
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Optionally, install the `entrelinhas` command in editable mode:
+
+```bash
+pip install -e .
+entrelinhas --help
+```
+
+## Usage
+
+### 1. Add an EPUB book
+
+Create a folder named after the book's slug inside `books/raw/` and place the `.epub` file there:
+
 ```
 books/
 └── raw/
@@ -34,67 +54,77 @@ books/
         └── iron-gold.epub
 ```
 
-### 2. Run the Translator (Interactive Wizard)
-Run the script in your terminal:
+### 2. Run the translator
+
 ```bash
-python translate.py
+python entrelinhas.py
 ```
-The wizard will:
-1. List available books in `books/raw/` for numbered selection.
-2. Calibrate Ollama's local generation speed (tokens/second).
+
+The interactive wizard will:
+
+1. List the books in `books/raw/` for numbered selection.
+2. Calibrate Ollama's local generation speed.
 3. Ask for the source language (English, Spanish, Portuguese, German, French, etc.).
 4. Ask for the target language (Portuguese (Brazil), Spanish, English, etc.).
-5. Ask for the translation mode (Target-Only or Bilingual).
-6. Ask for the translation extent (Full Book, Chapters, or Estimated Pages).
-7. Ask for the concurrency level (Turbo 2 workers, Maximum 3-4 workers, or Sequential).
-8. Prompt to **Resume** or **Reset** if existing cache is found.
-9. Generate the translated book in `books/results/{{slug}}/`.
+5. Ask for the translation mode (target-only or bilingual).
+6. Ask for the translation extent (full book, number of chapters, or estimated pages).
+7. Ask for the concurrency level (Turbo with 2 workers, Maximum with 3-4 workers, or Sequential).
+8. Offer to resume or reset the cache if a previous run is found.
+9. Write the translated book to `books/results/{{slug}}/`.
 
----
+### Direct CLI usage
 
-## 💻 Direct Command Line Usage (CLI)
-
-You can also pass arguments directly without the interactive wizard:
+The wizard can be bypassed by passing arguments directly. The `entrelinhas` command (when installed) accepts the same options as `python entrelinhas.py`:
 
 ```bash
-# Turbo mode (2 concurrent workers) with target-only translation:
-python translate.py iron-gold -w 2 --mode target-only
+# Two concurrent workers, target-only translation
+python entrelinhas.py iron-gold -w 2 --mode target-only
 
-# Translate 5 estimated pages in bilingual mode:
-python translate.py iron-gold -p 5 -w 2 --mode bilingual
+# Translate an estimated 5 pages in bilingual mode
+python entrelinhas.py iron-gold -p 5 -w 2 --mode bilingual
 
-# Translate the first 3 chapters:
-python translate.py iron-gold -c 3 --mode target-only
+# Translate the first 3 chapters
+python entrelinhas.py iron-gold -c 3 --mode target-only
 
-# Reset cache and translate from scratch:
-python translate.py iron-gold --reset-cache --mode target-only
+# Ignore the cache and translate from scratch
+python entrelinhas.py iron-gold --reset-cache --mode target-only
 ```
 
----
-
-## 🛠️ CLI Options Reference
+## CLI Reference
 
 | Option | Shorthand | Default | Description |
 |---|---|---|---|
-| `epub_path` | - | *optional* | Book slug or path to `.epub` file (opens Wizard if omitted) |
-| `--workers` | `-w` | `2` | Number of concurrent chapter workers running in parallel |
-| `--max-pages` | `-p` | `None` | Limit translation to estimated number of pages (~250 words/page) |
-| `--max-chapters` | `-c` | `None` | Limit translation to a maximum number of chapters |
-| `--reset-cache` | - | `False` | Clears cache for this book before starting (translates from scratch) |
+| `epub_path` | - | *optional* | Book slug or path to an `.epub` file (starts the wizard if omitted) |
 | `--target-lang` | `-t` | `"Portuguese (Brazil)"` | Target language for translation |
 | `--source-lang` | `-s` | `"English"` | Source language of the book (or `"auto"`) |
 | `--model` | `-m` | `"translategemma:latest"` | Ollama model name |
+| `--ollama-url` | - | `"http://localhost:11434"` | Local Ollama server API URL |
 | `--mode` | - | `"target-only"` | Translation mode: `target-only` or `bilingual` |
-| `--context-size` | - | `3` | Number of preceding paragraphs in the sliding context window |
 | `--output` | `-o` | Auto-generated | Custom output file path |
+| `--max-chapters` | `-c` | `None` | Maximum number of chapters/sections to translate |
+| `--max-pages` | `-p` | `None` | Estimated maximum number of pages to translate (~250 words/page) |
+| `--workers` | `-w` | `2` | Number of chapters translated concurrently |
+| `--context-size` | - | `3` | Number of preceding paragraphs kept in the sliding context window |
 | `--style` | - | `None` | Custom tone/style instruction for the translation |
-| `--cache-file` | - | `.translation_cache.db` | Path to the SQLite cache database file |
+| `--cache-file` | - | `.translation_cache.db` | Path to the SQLite cache database |
+| `--reset-cache` | - | `False` | Clear the cache for this book before starting |
 
----
+## Output layout
 
-## 🧪 Running Tests
+Translated files are written to `books/results/{{slug}}/` using a suffix that reflects the run configuration:
 
-To run the automated integration test suite:
+```
+books/
+└── results/
+    └── iron-gold/
+        ├── iron-gold_translated.epub
+        └── iron-gold_bilingual.epub
+```
+
+## Running tests
+
 ```bash
 python tests/test_translator.py
 ```
+
+The integration tests require a running Ollama instance with `translategemma:latest`; if Ollama is unreachable, the live model tests are skipped.

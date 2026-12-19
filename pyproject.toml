@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "book-translator"
+name = "entrelinhas"
 version = "0.1.0"
-description = "Context-aware EPUB book translator powered by Ollama and translategemma"
+description = "Context-aware literary EPUB translator powered by Ollama and translategemma"
 readme = "README.md"
 requires-python = ">=3.9"
 authors = [
@@ -20,4 +20,4 @@ dependencies = [
 ]
 
 [project.scripts]
-book-translate = "book_translator.cli:main"
+entrelinhas = "entrelinhas.cli:main"
