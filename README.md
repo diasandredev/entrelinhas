@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/entrelinhas-logo.png" alt="Entrelinhas logo" width="184" />
+</p>
+
 # Entrelinhas
 
 Read between the lines. Context-aware literary EPUB translation that runs locally with Ollama.
