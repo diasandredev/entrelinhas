@@ -2,29 +2,43 @@
   <img src="assets/entrelinhas-logo.png" alt="Entrelinhas logo" width="184" />
 </p>
 
-# Entrelinhas
+<h1 align="center">Entrelinhas</h1>
 
-Read between the lines. Context-aware literary EPUB translation that runs locally with Ollama.
+<p align="center">
+  <em>Read between the lines.</em> Context-aware literary EPUB translation running locally with Ollama.
+</p>
 
-Entrelinhas is a command-line tool for translating EPUB books while preserving narrative context, literary quality, and the original typography of the edition. It runs entirely on your machine with [Ollama](https://ollama.com) and the `translategemma:latest` model.
+<p align="center">
+  <a href="#features">Features</a> &middot;
+  <a href="#installation">Installation</a> &middot;
+  <a href="#usage">Usage</a> &middot;
+  <a href="#cli-reference">CLI Reference</a> &middot;
+  <a href="#running-tests">Tests</a>
+</p>
+
+---
+
+Entrelinhas is a command-line tool for translating EPUB books while preserving narrative context, literary tone, and the original typography of the edition. Everything runs locally on your machine using [Ollama](https://ollama.com) and `translategemma:latest`.
 
 ## Features
 
-- **Parallel chapter translation**: translate multiple chapters concurrently with `--workers 2` to `4`.
-- **Speed calibration**: automatically measures local generation speed in tokens per second.
-- **Chapter-isolated sliding context**: each chapter keeps its own narrative context window, preserving character pronouns, tone, and terminology without cross-chapter contamination.
-- **Interactive wizard**: run `python entrelinhas.py` to choose the book, languages, translation mode, extent, concurrency, and cache behavior.
-- **Flexible extent controls**: translate the full book, the first N chapters, or an estimated number of pages (~250 words per page) for quick previews.
-- **Bilingual or target-only output**: keep the original text alongside each translation, or produce a translated-only edition.
-- **Resumable, thread-safe cache**: a SQLite cache in WAL mode lets you interrupt with `Ctrl+C` and resume later without repeating requests.
-- **Typography and media preservation**: keeps cover art, illustrations, maps, drop caps, small caps, CSS hierarchy, and navigation/TOC links.
-- **Automatic virtual environment detection**: `entrelinhas.py` re-executes itself inside `.venv` when present, so there is no need to activate it manually.
+| Capability | Description |
+|---|---|
+| **Parallel chapter translation** | Translate multiple chapters concurrently with `--workers 2` to `4`. |
+| **Speed calibration** | Automatically measures local generation speed in tokens per second. |
+| **Chapter-isolated context** | Each chapter keeps its own sliding context window, preserving pronouns, tone, and terminology without cross-chapter contamination. |
+| **Interactive wizard** | Run `python entrelinhas.py` to select the book, languages, mode, extent, concurrency, and cache behavior. |
+| **Flexible extent controls** | Translate the full book, the first `N` chapters, or an estimated number of pages (~250 words per page) for quick previews. |
+| **Bilingual or target-only output** | Produce a translated-only edition or keep the original text paired alongside each translated paragraph. |
+| **Resumable SQLite cache** | Thread-safe WAL-mode cache lets you interrupt with `Ctrl+C` and resume later without repeating requests. |
+| **Typography & media preservation** | Keeps cover art, illustrations, maps, drop caps, small caps, CSS hierarchy, and navigation/TOC links intact. |
+| **Automatic `.venv` detection** | Re-executes inside `.venv` when present, so there is no need to activate it manually. |
 
 ## Requirements
 
-- Python 3.9+
-- Ollama running locally (`ollama serve`)
-- The `translategemma` model:
+- **Python** 3.9+
+- **Ollama** running locally (`ollama serve`)
+- The **`translategemma`** model:
 
 ```bash
 ollama pull translategemma:latest
@@ -51,34 +65,34 @@ entrelinhas --help
 
 Create a folder named after the book's slug inside `books/raw/` and place the `.epub` file there:
 
-```
+```text
 books/
 └── raw/
     └── iron-gold/
         └── iron-gold.epub
 ```
 
-### 2. Run the translator
+### 2. Run the interactive wizard
 
 ```bash
 python entrelinhas.py
 ```
 
-The interactive wizard will:
+The wizard guides you through:
 
-1. List the books in `books/raw/` for numbered selection.
-2. Calibrate Ollama's local generation speed.
-3. Ask for the source language (English, Spanish, Portuguese, German, French, etc.).
-4. Ask for the target language (Portuguese (Brazil), Spanish, English, etc.).
-5. Ask for the translation mode (target-only or bilingual).
-6. Ask for the translation extent (full book, number of chapters, or estimated pages).
-7. Ask for the concurrency level (Turbo with 2 workers, Maximum with 3-4 workers, or Sequential).
-8. Offer to resume or reset the cache if a previous run is found.
-9. Write the translated book to `books/results/{{slug}}/`.
+1. Selecting a book from `books/raw/`
+2. Calibrating Ollama's local generation speed
+3. Choosing the source language (English, Spanish, Portuguese, German, French, etc.)
+4. Choosing the target language (Portuguese (Brazil), Spanish, English, etc.)
+5. Picking the translation mode (`target-only` or `bilingual`)
+6. Setting the extent (full book, chapter count, or estimated pages)
+7. Selecting concurrency (Turbo with 2 workers, Maximum with 3–4 workers, or Sequential)
+8. Resuming or resetting the cache when a previous run exists
+9. Writing the finished EPUB to `books/results/<slug>/`
 
 ### Direct CLI usage
 
-The wizard can be bypassed by passing arguments directly. The `entrelinhas` command (when installed) accepts the same options as `python entrelinhas.py`:
+Bypass the wizard by passing arguments directly. When installed in editable mode, `entrelinhas` accepts the exact same options as `python entrelinhas.py`:
 
 ```bash
 # Two concurrent workers, target-only translation
@@ -98,26 +112,26 @@ python entrelinhas.py iron-gold --reset-cache --mode target-only
 
 | Option | Shorthand | Default | Description |
 |---|---|---|---|
-| `epub_path` | - | *optional* | Book slug or path to an `.epub` file (starts the wizard if omitted) |
+| `epub_path` | — | *optional* | Book slug or path to an `.epub` file (launches the wizard if omitted) |
 | `--target-lang` | `-t` | `"Portuguese (Brazil)"` | Target language for translation |
 | `--source-lang` | `-s` | `"English"` | Source language of the book (or `"auto"`) |
 | `--model` | `-m` | `"translategemma:latest"` | Ollama model name |
-| `--ollama-url` | - | `"http://localhost:11434"` | Local Ollama server API URL |
-| `--mode` | - | `"target-only"` | Translation mode: `target-only` or `bilingual` |
+| `--ollama-url` | — | `"http://localhost:11434"` | Local Ollama server API URL |
+| `--mode` | — | `"target-only"` | Translation mode: `target-only` or `bilingual` |
 | `--output` | `-o` | Auto-generated | Custom output file path |
 | `--max-chapters` | `-c` | `None` | Maximum number of chapters/sections to translate |
 | `--max-pages` | `-p` | `None` | Estimated maximum number of pages to translate (~250 words/page) |
 | `--workers` | `-w` | `2` | Number of chapters translated concurrently |
-| `--context-size` | - | `3` | Number of preceding paragraphs kept in the sliding context window |
-| `--style` | - | `None` | Custom tone/style instruction for the translation |
-| `--cache-file` | - | `.translation_cache.db` | Path to the SQLite cache database |
-| `--reset-cache` | - | `False` | Clear the cache for this book before starting |
+| `--context-size` | — | `3` | Number of preceding paragraphs kept in the sliding context window |
+| `--style` | — | `None` | Custom tone/style instruction for the translation |
+| `--cache-file` | — | `.translation_cache.db` | Path to the SQLite cache database |
+| `--reset-cache` | — | `False` | Clear the cache for this book before starting |
 
-## Output layout
+## Output Layout
 
-Translated files are written to `books/results/{{slug}}/` using a suffix that reflects the run configuration:
+Translated files are written to `books/results/<slug>/` with a suffix reflecting the selected mode:
 
-```
+```text
 books/
 └── results/
     └── iron-gold/
@@ -125,10 +139,10 @@ books/
         └── iron-gold_bilingual.epub
 ```
 
-## Running tests
+## Running Tests
 
 ```bash
 python tests/test_translator.py
 ```
 
-The integration tests require a running Ollama instance with `translategemma:latest`; if Ollama is unreachable, the live model tests are skipped.
+Integration tests require a running Ollama instance with `translategemma:latest`. If Ollama is unreachable, the live model tests are skipped automatically.
